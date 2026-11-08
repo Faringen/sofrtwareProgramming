@@ -12,7 +12,7 @@ public class ProcessWorking {
         try {
             Process process = new ProcessBuilder(processName).start();
 
-            System.out.println("\n[Успех] Процесс '" + processName + "' успешно запущен.");
+            System.out.println("Процесс '" + processName + "' успешно запущен.");
 
             System.out.println();
             System.out.println(process.info());
