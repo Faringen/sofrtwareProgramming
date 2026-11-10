@@ -1,28 +1,54 @@
 package labs;
 
-import java.io.IOException;
+import java.io.*;
 import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.Scanner;
 
 public class Downloader {
-    static void main(String[] args) {
 
+    public static void  downloadFile(String fileURL, String directory) throws IOException {
+        URL url = URI.create(fileURL).toURL();
+        String fileName = Paths.get(fileURL).getFileName().toString();
+
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setRequestProperty("Counter-Type", "Mozilla/5.0");
+
+        int statusCode = connection.getResponseCode();
+        if(statusCode != 200) throw new IOException("Сервер вернул код "+ statusCode);
+
+        String pathForFile;
+        if (directory.isEmpty()) pathForFile = fileName;
+        else pathForFile = directory + "/" + fileName;
+
+        try(InputStream stream = connection.getInputStream()) {
+            Files.copy(stream, Path.of(pathForFile), StandardCopyOption.REPLACE_EXISTING);
+        }
+        System.out.println("Файл " + fileName + " загружен успешно");
+
+        connection.disconnect();
     }
 
-    public void downloadFile(String fileUrl, String saveDir) throws IOException {
-        URL url = new URL(fileUrl);
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-        connection.setRequestMethod("GET");
-        connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+    static void main(String[] args) throws IOException {
+        Scanner in = new Scanner(System.in);
 
-        int responseCode = connection.getResponseCode();
-        if(responseCode == HttpURLConnection.HTTP_OK){
-            String fileName = "";
-            String description = connection.getHeaderField("Content-Description");
-            String contentType = connection.getContentType();
-            int contentLeng = connection.getContentLength();
-            
-        }
+        String pictureURL = "https://i.yapx.ru/ByHEG.jpg";
+        String musicURL = "https://populars-music.ru/uploads/files/parser/betkhoven-lunnaja-sonata.mp3";
+
+        System.out.println("Введите куда нужно загрузить музыку и картинку(без последнего слеша): ");
+        String directory = in.nextLine();
+
+        System.out.println("Загрузка файлов.....");
+        downloadFile(pictureURL, directory);
+        downloadFile(musicURL, directory);
     }
 }
+
